@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f1eb">
+<title>Min träningslogg</title>
+<style>
+:root{--bg:#f5f1eb;--card:#fffdfa;--ink:#282821;--muted:#77766e;--line:#e6e0d7;--green:#53634b;--green2:#e8eee4;--pink:#f1e4df}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:auto;padding:22px 15px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+h1{font-size:27px;margin:0;letter-spacing:-.7px}h2{font-size:18px;margin:0}p{margin:4px 0;color:var(--muted)}
+button,input,textarea{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;background:var(--green);color:white;font-weight:650;cursor:pointer}
+button.secondary{background:#eee9e1;color:var(--ink)}button.small{padding:8px 10px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.progress{height:8px;background:#e9e5dd;border-radius:10px;overflow:hidden;margin:10px 0 5px}.bar{height:100%;background:var(--green);width:0}
+.meta{font-size:12px;color:var(--muted)}.dayhead{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+.exercise{padding:14px 0;border-top:1px solid var(--line)}.exercise:first-child{border-top:0}
+.exhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.exname{font-weight:700}.target{font-size:12px;color:var(--muted)}
+.set{display:grid;grid-template-columns:48px 1fr 1fr 54px;gap:7px;align-items:end;margin-top:9px;padding:9px;background:#f7f5f0;border-radius:12px}
+.setnum{font-size:12px;font-weight:700;align-self:center}.field label{display:block;font-size:11px;color:var(--muted);margin:0 0 3px}.field input{width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:white;padding:9px;color:var(--ink)}
+.check{display:flex;align-items:center;justify-content:center;align-self:center}.check input{width:21px;height:21px;accent-color:var(--green)}
+.previous{font-size:12px;color:var(--green);margin-top:5px}.previous b{font-weight:700}
+textarea{width:100%;min-height:62px;padding:10px;border:1px solid var(--line);border-radius:10px;background:white;resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pill{display:inline-block;background:var(--green2);color:var(--green);border-radius:99px;padding:5px 9px;font-size:12px;font-weight:650}
+details[open] .chev{transform:rotate(180deg)}.chev{transition:.15s}.footer{font-size:12px;color:var(--muted);text-align:center;margin:22px 0}
+#history{display:none}.historyrow{border-top:1px solid var(--line);padding:10px 0}.notice{background:var(--green2);border-radius:12px;padding:11px;font-size:13px;color:#3e5038}
+@media(max-width:420px){main{padding:17px 11px 40px}.card{padding:13px}.set{grid-template-columns:38px 1fr 1fr 42px;gap:5px;padding:7px}.field input{padding:8px 5px;font-size:14px}.top h1{font-size:24px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div><h1>Min träningslogg</h1><p>Styrka · progression · vecka för vecka</p></div><span class="pill">4 styrkepass</span></div>
+ <section class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b id="weekTitle">Vecka 1</b><div class="meta">Din träningsvecka</div></div><div style="text-align:right"><b id="progressText">0 / 0 set</b><div class="meta" id="progressPct">0 % klart</div></div></div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="actions"><button class="small" id="newWeek">Spara veckan & starta ny</button><button class="small secondary" id="historyBtn">Visa historik</button></div>
+ </section>
+ <div id="weekNote" class="notice" style="display:none"></div>
+ <div id="workouts"></div>
+ <section class="card"><h2>Lördag – Kondition (valfritt)</h2><p>30 min lutande promenad + 5–10 min mage.</p><label style="display:flex;align-items:center;gap:9px;margin-top:12px"><input type="checkbox" id="cardio"> Genomfört</label></section>
+ <section class="card"><h2>Söndag – Vila</h2><p>Återhämtning inför nästa vecka.</p></section>
+ <section class="card" id="history"><h2>Veckohistorik</h2><div id="historyList" class="meta" style="margin-top:8px"></div><div class="actions"><button class="secondary small" id="exportBtn">Exportera backup</button><button class="secondary small" id="hideHistory">Stäng historik</button></div></section>
+ <div class="footer">Dina loggar sparas lokalt i den här webbläsaren på den här enheten.</div>
+</main>
+<script>
+const plan=[
+ {day:"Måndag",name:"Ben & rumpa",time:"50–60 min",ex:[["Hip thrust",4,"8–10"],["Romanian deadlift",3,"10"],["Bulgarian split squat",3,"10/ben"],["Leg curl",3,"12"],["Abductor machine",3,"15"]]},
+ {day:"Tisdag",name:"Rygg, axlar & armar",time:"45–55 min",ex:[["Lat pulldown",3,"10"],["Sittande rodd",3,"10"],["Shoulder press",3,"10"],["Lateral raises",3,"15"],["Biceps curls",3,"12"],["Triceps pushdown",3,"12"]]},
+ {day:"Torsdag",name:"Ben & rumpa",time:"50–60 min",ex:[["Benpress",3,"10"],["Hip thrust",3,"10"],["Liggande leg curl",3,"12"],["Cable kickbacks",3,"12/ben"],["Ryggresningar – rumpfokus",3,"12"]]},
+ {day:"Fredag",name:"Överkropp",time:"45–55 min",ex:[["Bröstpress",3,"10"],["Latsdrag",3,"10"],["Enarmsrodd",3,"10/arm"],["Incline dumbbell press",3,"10"],["Lateral raises",3,"15"],["Plankan",3,"45 sek"]]}
+];
+const KEY="min-traningslogg-v1";
+let db=JSON.parse(localStorage.getItem(KEY)||'{"current":{"number":1,"entries":{},"notes":{},"cardio":false},"history":[]}');
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function key(w,e,s){return `${w}-${e}-${s}`}
+function prevFor(wi,ei,si){let h=db.history[db.history.length-1];return h?.entries?.[key(wi,ei,si)]||null}
+function render(){
+ document.getElementById("weekTitle").textContent="Vecka "+db.current.number;
+ let total=0,done=0;plan.forEach((w,wi)=>w.ex.forEach((e,ei)=>{total+=e[1];for(let s=0;s<e[1];s++)if(db.current.entries[key(wi,ei,s)]?.done)done++}));
+ document.getElementById("progressText").textContent=`${done} / ${total} set`;
+ document.getElementById("progressPct").textContent=`${Math.round(done/total*100)} % klart`;
+ document.getElementById("bar").style.width=(done/total*100)+"%";
+ document.getElementById("cardio").checked=!!db.current.cardio;
+ const root=document.getElementById("workouts");root.innerHTML="";
+ plan.forEach((w,wi)=>{
+  const d=document.createElement("details");d.className="card";d.open=wi===0;
+  const sum=w.ex.reduce((a,e,ei)=>a+Array.from({length:e[1]},(_,s)=>db.current.entries[key(wi,ei,s)]?.done?1:0).reduce((x,y)=>x+y,0),0);
+  d.innerHTML=`<summary class="dayhead"><div><h2>${w.day} – ${w.name}</h2><div class="meta">${w.time} · ${sum}/${w.ex.reduce((a,e)=>a+e[1],0)} set klara</div></div><span class="chev">⌄</span></summary><div class="exercises"></div>`;
+  const area=d.querySelector(".exercises");
+  w.ex.forEach((e,ei)=>{
+   const ex=document.createElement("div");ex.className="exercise";
+   ex.innerHTML=`<div class="exhead"><span class="exname">${e[0]}</span><span class="target">${e[1]} set × ${e[2]} reps</span></div>`;
+   for(let s=0;s<e[1];s++){
+    const k=key(wi,ei,s),v=db.current.entries[k]||{},p=prevFor(wi,ei,s);
+    const row=document.createElement("div");row.className="set";
+    row.innerHTML=`<div class="setnum">Set ${s+1}</div><div class="field"><label>Vikt (kg)</label><input inputmode="decimal" placeholder="${p?.weight?`Förra: ${p.weight}`:"t.ex. 40"}" value="${v.weight||""}" data-k="${k}" data-field="weight"></div><div class="field"><label>Reps</label><input inputmode="numeric" placeholder="${p?.reps?`Förra: ${p.reps}`:e[2]}" value="${v.reps||""}" data-k="${k}" data-field="reps"></div><label class="check" title="Set klart"><input type="checkbox" data-k="${k}" data-field="done" ${v.done?"checked":""}></label>`;
+    const prev=document.createElement("div");prev.className="previous";prev.innerHTML=p&& (p.weight||p.reps)?`Förra veckan: <b>${p.weight||"–"} kg</b> · ${p.reps||e[2]} reps`:"";
+    ex.append(row);if(prev.textContent)ex.append(prev);
+   }
+   area.append(ex);
+  });
+  const n=document.createElement("div");n.style.marginTop="12px";n.innerHTML=`<label class="meta">Anteckningar från passet</label><textarea placeholder="Hur gick passet?">${db.current.notes[wi]||""}</textarea>`;
+  n.querySelector("textarea").addEventListener("input",ev=>{db.current.notes[wi]=ev.target.value;save()});area.append(n);root.append(d);
+ });
+ root.querySelectorAll("input[data-k]").forEach(el=>el.addEventListener("input",ev=>{const {k,field}=ev.target.dataset;db.current.entries[k]??={};db.current.entries[k][field]=field==="done"?ev.target.checked:ev.target.value;save();if(field==="done")render()}));
+}
+document.getElementById("cardio").addEventListener("change",e=>{db.current.cardio=e.target.checked;save()});
+document.getElementById("newWeek").addEventListener("click",()=>{
+ if(!confirm("Spara den här veckan i historiken och starta en ny vecka? Dina vikter och reps följer med som jämförelse."))return;
+ db.history.push(JSON.parse(JSON.stringify(db.current)));db.current={number:db.current.number+1,entries:{},notes:{},cardio:false};save();render();document.getElementById("weekNote").style.display="block";document.getElementById("weekNote").textContent="Ny vecka startad! Förra veckans vikt och reps visas under varje set.";
+});
+document.getElementById("historyBtn").addEventListener("click",()=>{const h=document.getElementById("history");h.style.display="block";document.getElementById("historyList").innerHTML=db.history.length?db.history.slice().reverse().map(w=>`<div class="historyrow"><b>Vecka ${w.number}</b> · ${Object.values(w.entries).filter(x=>x.done).length} set avklarade</div>`).join(""):"Inga sparade veckor ännu.";h.scrollIntoView({behavior:"smooth"})});
+document.getElementById("hideHistory").addEventListener("click",()=>document.getElementById("history").style.display="none");
+document.getElementById("exportBtn").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="min-traningslogg-backup.json";a.click();URL.revokeObjectURL(a.href)});
+render();
+</script>
+</body></html>
